@@ -1,0 +1,13 @@
+---
+import { getEntry, render } from "astro:content";
+import Side from "../layouts/Side.astro";
+
+const side = (await getEntry("sider", "utmerkelser"))!;
+const { Content } = await render(side);
+---
+<Side tittel="Utmerkelser" beskrivelse="Utmerkelser og publiseringer.">
+  <div>
+    <div class="body-copy w-richtext"><h1>{side.data.title}</h1></div>
+    <div class="body-copy w-richtext"><Content /></div>
+  </div>
+</Side>

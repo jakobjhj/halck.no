@@ -1,0 +1,82 @@
+---
+import { getEntry, render } from "astro:content";
+import { Image } from "astro:assets";
+import Side from "../layouts/Side.astro";
+
+const side = (await getEntry("sider", "om-meg"))!;
+const { Content } = await render(side);
+const d = side.data;
+// Linjer som starter med _ vises i kursiv (som i Webflow), de andre i fet skrift.
+const linje = (t: string) => ({ kursiv: t.startsWith("_"), tekst: t.replace(/^_/, "") });
+---
+<Side tittel="Om meg" beskrivelse="Om Jakob Halck Johannsen, arkitektstudent.">
+  <div class="container-2 w-container">
+    <div class="columns-2 w-row">
+      <div class="w-col w-col-6">
+        {d.portrett && <Image src={d.portrett} alt="Jakob Halck Johannsen" widths={[460, 920]} sizes="(max-width: 479px) 96vw, (max-width: 767px) 97vw, (max-width: 991px) 354px, 460px" />}
+      </div>
+      <div class="w-col w-col-6">
+        <h1 class="blog-title">{d.title}</h1>
+        <div class="body-copy w-richtext"><Content /></div>
+      </div>
+    </div>
+  </div>
+
+  {d.tidslinje && (
+    <div class="columns w-row">
+      <div class="column w-col w-col-3"><div class="roller-left" aria-hidden="true">20</div></div>
+      <div class="column-5 w-col w-col-9">
+        {d.tidslinje.map((t) => (
+          <div class="w-layout-blockcontainer w-container">
+            <h2 class="roller-right"><span class="skjult">20</span>{t.aar.slice(2)} </h2>
+            <div class="roller-left-ekstra">{t.periode}</div>
+            <p class="roller-under">
+              {t.linjer.map(linje).map((l, i) => (
+                <>
+                  {i > 0 && <br />}
+                  {l.kursiv ? <em>{l.tekst}</em> : <strong>{l.tekst}</strong>}
+                </>
+              ))}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {d.programvare && (
+    <>
+      <section class="section-6" aria-hidden="true">
+        <div class="skil-level">- Grunnleggende -</div>
+        <div class="skil-level">- God -</div>
+        <div class="skil-level">- Svært God  -</div>
+      </section>
+      <section class="section-5" aria-label="Programvare">
+        {d.programvare.map((p) => (
+          <div class="div-block">
+            <div class="div-block-6"><div class="skil-name">- {p.navn} -</div></div>
+            <div class="div-block-5" role="meter" aria-label={p.navn} aria-valuemin="0" aria-valuemax="50" aria-valuenow={p.niva}>
+              <div class="div-block-3" data-niva={Math.min(100, p.niva * 2)}></div>
+              <div class="div-block-2"></div>
+            </div>
+          </div>
+        ))}
+      </section>
+    </>
+  )}
+</Side>
+
+<script>
+  const linjer = document.querySelectorAll<HTMLElement>(".div-block-3");
+  const fyll = (el: HTMLElement) => (el.style.width = `${el.dataset.niva}%`);
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver((ting) => {
+      ting.forEach((t) => { if (t.isIntersecting) { fyll(t.target as HTMLElement); obs.unobserve(t.target); } });
+    }, { threshold: 0.5 });
+    linjer.forEach((l) => obs.observe(l));
+  } else linjer.forEach(fyll);
+</script>
+
+<style>
+  .skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>

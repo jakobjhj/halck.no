@@ -1,0 +1,35 @@
+---
+// Forsiden: prosjekter som har en «dato», nyeste først (som på Webflow-siden).
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import Side from "../layouts/Side.astro";
+
+const innlegg = (await getCollection("prosjekter", (p) => !p.data.skjult && !!p.data.dato)).sort(
+  (a, b) => b.data.dato!.getTime() - a.data.dato!.getTime(),
+);
+const datoTekst = (d: Date) =>
+  d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+---
+<Side beskrivelse="Arkitekturprosjekter av Jakob Halck Johannsen.">
+  <div class="blog-list w-dyn-list">
+    <div class="w-dyn-items" role="list">
+      {innlegg.map((p) => {
+        const url = `/prosjekter/${p.id}/`;
+        return (
+          <div class="w-dyn-item" role="listitem">
+            <div class="post-wrapper">
+              <div class="post-info-wrapper"><div class="post-info">{datoTekst(p.data.dato!)}</div></div>
+              <a href={url} class="link-block-4 w-inline-block" tabindex="-1" aria-hidden="true">
+                <Image src={p.data.forsidebilde} alt="" class="image-3" widths={[300, 600]} sizes="300px" />
+              </a>
+              <a href={url} class="blog-title-link w-inline-block">
+                <h2 class="blog-title">{(p.data.del_av ? "...." : "") + p.data.title}</h2>
+              </a>
+              {p.data.ingress && <p class="post-summary">{p.data.ingress}</p>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</Side>

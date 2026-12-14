@@ -1,0 +1,97 @@
+---
+// Felles ramme for alle sider: samme oppbygning og klasser som Webflow-siden,
+// med sidemeny til venstre (og hamburgermeny på mobil).
+import "../styles/webflow.css";
+import "../styles/halck.css";
+import { getCollection } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import logo from "../assets/halck-logo.jpg";
+
+interface Props {
+  tittel?: string;
+  beskrivelse?: string;
+  bilde?: string;
+}
+const { tittel, beskrivelse, bilde } = Astro.props;
+const fullTittel = tittel ? `${tittel} | Halck` : "Halck";
+const kanonisk = new URL(Astro.url.pathname, Astro.site);
+const ogBilde = bilde ? new URL(bilde, Astro.site).href : undefined;
+
+const prosjekter = (await getCollection("prosjekter", (p) => !p.data.skjult)).sort(
+  (a, b) => a.data.rekkefolge - b.data.rekkefolge,
+);
+const navn = (p: (typeof prosjekter)[number]) => (p.data.del_av ? "...." : "") + p.data.title;
+const her = Astro.url.pathname.replace(/\/?$/, "/");
+const ikon = await getImage({ src: logo, width: 64, height: 64, fit: "contain", background: "#ffffff", format: "png" });
+---
+<!doctype html>
+<html lang="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTittel}</title>
+    {beskrivelse && <meta name="description" content={beskrivelse} />}
+    <link rel="canonical" href={kanonisk} />
+    <link rel="icon" href={ikon.src} type="image/png" />
+    <link rel="preload" href="/fonts/AnonymousPro-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/AnonymousPro-Italic.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={fullTittel} />
+    {beskrivelse && <meta property="og:description" content={beskrivelse} />}
+    {ogBilde && <meta property="og:image" content={ogBilde} />}
+  </head>
+  <body>
+    <section class="header-menu">
+      <a href="/" class="logo w-inline-block"><Image src={logo} alt="Halck" widths={[300, 578]} sizes="150px" loading="eager" /></a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobilmeny" aria-label="Meny">
+        <span class="icon w-icon-nav-menu"></span>
+      </button>
+      <div class="mobile-menu" id="mobilmeny">
+        <nav class="navigation-bar w-nav" aria-label="Meny">
+          <div class="w-container">
+            <a href="/" class="link-block-3 w-inline-block"><span class="nav-link-title">Prosjekter</span></a>
+            <ul class="nav-liste">
+              {prosjekter.map((p) => (
+                <li><a href={`/prosjekter/${p.id}/`} class="link-block w-inline-block"><span class="nav-link">{navn(p)}</span></a></li>
+              ))}
+            </ul>
+            <a href="/om-meg/" class="link-block-3 w-inline-block"><span class="nav-link-title">Om meg</span></a>
+            <a href="/utmerkelser/" class="link-block-3 w-inline-block"><span class="nav-link-title">Utmerkelser</span></a>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <div class="sidebar-column">
+      <nav class="navigation-bar w-nav" aria-label="Hovedmeny">
+        <div class="w-container">
+          <a href="/" class="logo-link w-nav-brand"><Image src={logo} alt="Halck" width={217} widths={[217, 434, 578]} sizes="217px" loading="eager" /></a>
+          <a href="/" class="link-block-3 w-inline-block" aria-current={her === "/" ? "page" : undefined}><span class="nav-link-title">Prosjekter</span></a>
+          <ul class="nav-liste">
+            {prosjekter.map((p) => {
+              const url = `/prosjekter/${p.id}/`;
+              return (
+                <li><a href={url} class:list={["link-block w-inline-block", { "w--current": her === url }]} aria-current={her === url ? "page" : undefined}><span class="nav-link">{navn(p)}</span></a></li>
+              );
+            })}
+          </ul>
+          <a href="/om-meg/" class="link-block-3 w-inline-block" aria-current={her === "/om-meg/" ? "page" : undefined}><span class="nav-link-title">Om meg</span></a>
+        </div>
+        <a href="/utmerkelser/" class="link-block-3 w-inline-block" aria-current={her === "/utmerkelser/" ? "page" : undefined}><span class="nav-link-title">Utmerkelser</span></a>
+      </nav>
+    </div>
+
+    <main class="content">
+      <slot />
+    </main>
+
+    <script>
+      const knapp = document.querySelector<HTMLButtonElement>(".menu-button")!;
+      const meny = document.querySelector<HTMLElement>(".mobile-menu")!;
+      knapp.addEventListener("click", () => {
+        const apen = knapp.getAttribute("aria-expanded") === "true";
+        knapp.setAttribute("aria-expanded", String(!apen));
+        meny.classList.toggle("apen", !apen);
+      });
+    </script>
+  </body>
+</html>

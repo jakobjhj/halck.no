@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import Side from "../../layouts/Side.astro";
+import Lysbord from "../../components/Lysbord.astro";
+
+export async function getStaticPaths() {
+  const alle = await getCollection("prosjekter", (p) => !p.data.skjult);
+  return alle.map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+const og = await getImage({ src: d.forsidebilde, width: 1200, format: "jpg" });
+const galleri = await Promise.all(
+  d.galleri.map(async (b) => ({
+    stor: (await getImage({ src: b, width: 2400 })).src,
+    liten: (await getImage({ src: b, width: 200, height: 200, fit: "cover" })).src,
+  })),
+);
+---
+<Side tittel={d.title} beskrivelse={d.ingress} bilde={og.src}>
+  <div class="w-container">
+    <div class="post-title-section">
+      <h1 class="heading">{(d.del_av ? "...." : "") + d.title}</h1>
+      {d.detaljer.map((rad) => (
+        <div class="post-info-wrapper">
+          {rad.map((x, i) => (
+            <>
+              {i > 0 && <div class="post-info">|</div>}
+              <div class="post-info">{x}</div>
+            </>
+          ))}
+        </div>
+      ))}
+    </div>
+    <section>
+      <div class="rich-text-block w-richtext">
+        <Content />
+      </div>
+    </section>
+    <div class="button-wrapper">
+      <a href="#" class="w-inline-block w-lightbox" data-lysbord-start aria-label="Se alle bildene">
+        <Image src={d.forsidebilde} alt="" class="image-4" width={600} widths={[500, 800, 1080]} sizes="(max-width: 767px) 100vw, 600px" />
+      </a>
+      <script type="application/json" class="lysbord-ekstra" set:html={JSON.stringify(galleri)} />
+    </div>
+  </div>
+  <Lysbord />
+</Side>

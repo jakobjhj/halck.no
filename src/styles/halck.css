@@ -1,0 +1,32 @@
+/* Små tillegg til Webflow-stilarket, for ting Webflow tidligere gjorde med JavaScript. */
+
+img { height: auto; }
+
+.nav-liste { list-style: none; margin: 0; padding: 0; }
+.nav-liste li { font-weight: inherit; }
+
+.link-block-3,
+.link-block { display: block; text-decoration: none; }
+
+.menu-button { border: 0; background: transparent; cursor: pointer; font: inherit; }
+.mobile-menu.apen { display: block; }
+
+:focus-visible { outline: 2px solid var(--duotone); outline-offset: 2px; }
+
+/* Ferdighetslinjene på Om meg fylles når de kommer inn i bildet. */
+.div-block-5 { position: relative; flex: 1; height: 4px; }
+.div-block-2 { width: 100%; }
+.div-block-3 { transition: width 1.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .div-block-3 { transition: none; } }
+
+/* Webflow brukte h1 for disse; samme mål her. */
+.nav-link-title { line-height: 40px; margin-top: 0; }
+.roller-left { line-height: 40px; margin-top: 0; }
+.roller-right { line-height: 40px; margin-bottom: 15px; }
+
+.menu-button .icon { display: inline-block; }
+
+/* Portrettet står nå riktig vei (det lå på siden i Webflow), så teksten trenger mer plass på mobil. */
+@media screen and (max-width: 479px) {
+  .container-2 { margin-bottom: 0; }
+}
